@@ -3,36 +3,92 @@
 {% block content %}
 <div class="form-card">
     <h1 class="mb-4">Search Book Titles</h1>
+    <p>Enter a keyword or use the advanced filters to find books. You can select multiple authors or departments by holding Ctrl (or Cmd on Mac) and clicking.</p>
+    
     <form method="POST" action="{{ url_for('search') }}">
         <div class="row g-3">
-            <div class="col-md-5">
-                <input type="text" class="form-control" name="search_term" placeholder="Enter keyword (e.g., 'Physics')">
+            <div class="col-md-7">
+                <label for="search_term" class="form-label">Keyword (Optional)</label>
+                <input type="text" class="form-control" name="search_term" id="search_term" placeholder="e.g., 'Physics'">
             </div>
             <div class="col-md-3">
-                <select name="search_by" class="form-select">
-                    <option value="title" selected>Search by Title</option>
-                    <option value="author">Search by Author</option>
-                    <option value="genre">Search by Genre</option>
+                <label for="search_by" class="form-label">Search In</label>
+                <select name="search_by" id="search_by" class="form-select">
+                    <option value="title" selected>Title</option>
+                    <option value="author">Author</option>
+                    <option value="genre">Genre</option>
                 </select>
             </div>
-            <div class="col-md-3">
-                <select name="department" class="form-select">
-                    <option value="all" selected>All Departments</option>
-                    <option value="Engineering">Engineering</option>
-                    <option value="Science">Science</option>
-                    <option value="Arts">Arts</option>
-                    <option value="Management">Management</option>
-                    <option value="General">General</option>
-                </select>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-outline-secondary w-100" type="button" data-bs-toggle="collapse" data-bs-target="#advancedFilters" aria-expanded="false" aria-controls="advancedFilters">
+                    <i class="fas fa-filter me-1"></i> Filters
+                </button>
             </div>
-            <div class="col-md-1">
-                <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+
+        <div class="collapse mt-3" id="advancedFilters">
+            <hr>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Departments</label>
+                    <div class="dropdown w-100">
+                        <button class="btn btn-outline-secondary dropdown-toggle w-100" type="button" id="deptDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                            Select Departments
+                        </button>
+                        <ul class="dropdown-menu w-100" aria-labelledby="deptDropdown">
+                            {% for dept in all_departments %}
+                            <li class="px-3 py-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="departments" value="{{ dept['department'] }}" id="dept-{{ loop.index }}"
+                                        {% if dept['department'] in selected_departments %}checked{% endif %}>
+                                    <label class="form-check-label" for="dept-{{ loop.index }}">
+                                        {{ dept['department'] }}
+                                    </label>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Authors</label>
+                    <div class="dropdown w-100">
+                        <button class="btn btn-outline-secondary dropdown-toggle w-100" type="button" id="authorDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                            Select Authors
+                        </button>
+                        <ul class="dropdown-menu w-100" aria-labelledby="authorDropdown" style="max-height: 200px; overflow-y: auto;">
+                            {% for author in all_authors %}
+                            <li class="px-3 py-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="authors" value="{{ author['author'] }}" id="author-{{ loop.index }}"
+                                        {% if author['author'] in selected_authors %}checked{% endif %}>
+                                    <label class="form-check-label" for="author-{{ loop.index }}">
+                                        {{ author['author'] }}
+                                    </label>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-search me-2"></i> Search
+            </button>
         </div>
     </form>
 </div>
 
-<h2>Book List</h2>
+{% if search_performed %}
+    <h2 class="mt-5">Search Results ({{ books|length }})</h2>
+{% else %}
+    <h2 class="mt-5">All Books ({{ books|length }})</h2>
+{% endif %}
+
 <div class="table-responsive">
     <table class="table table-hover align-middle">
         <thead>

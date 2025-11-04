@@ -1,61 +1,139 @@
+/*
+--- General & Typography ---
+*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
 body {
-    background-color: #f8f9fa;
-    padding-bottom: 60px; /* Footer padding */
+    font-family: 'Inter', sans-serif;
+    background-color: #eef2f5; /* Lighter, cooler background */
+    color: #333;
+    padding-bottom: 60px;
 }
 
-/* Add padding to the main container to account for the fixed navbar */
 .container {
     padding-top: 20px;
 }
 
-/* Style for tables */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+}
+
+/*
+--- Navbar ---
+*/
+.navbar.bg-dark {
+    background-color: #2c3e50 !important; /* A richer, softer dark blue */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.navbar-nav .nav-link {
+    border-radius: 6px;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.navbar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/*
+--- Tables ---
+*/
 .table {
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden; /* For border-radius */
 }
 
 .table thead {
-    background-color: #343a40;
-    color: #ffffff;
+    /* Remove the old dark header */
+    background-color: #f8f9fa;
+    color: #343a40;
+    font-weight: 600;
+    border-bottom: 2px solid #dee2e6;
 }
 
-/* Highlight overdue books in the librarian's list */
+.table th, .table td {
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+/* Overdue highlight */
 tr.overdue {
-    background-color: #f8d7da !important; /* Bootstrap danger-light */
+    background-color: #f8d7da !important;
     color: #58151c;
     font-weight: bold;
 }
 
-/* Form styling */
+/*
+--- Forms & Cards (Login, Manage, etc.) ---
+*/
 .form-card {
     background: #ffffff;
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 2.5rem;
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.07);
     margin-bottom: 2rem;
 }
 
-/* Login card */
 .login-card {
     max-width: 500px;
     margin: 2rem auto;
 }
 
+/*
+--- Buttons ---
+*/
+.btn {
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px); /* Subtle lift */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+}
+
+/*
+--- Quick Actions (Dashboard Left Column) ---
+*/
+.list-group-item {
+    padding: 1rem 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.list-group-item-action:hover {
+    background-color: #e9ecef;
+    transform: translateX(5px);
+    color: #0d6efd;
+    font-weight: 500;
+}
 
 /*
 --- Dashboard Stat Card Styles ---
 */
-
 .stat-card {
-    border: 1px solid #e0e0e0;
+    border: none;
     border-left: 5px solid #0d6efd; /* Default border color */
-    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-    transition: transform 0.2s ease-in-out;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.07);
+    border-radius: 12px;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .stat-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
 }
 
 .stat-card .card-body {
@@ -77,6 +155,13 @@ tr.overdue {
     text-align: right;
 }
 
+/* Link style for cards */
+.stat-card-link,
+.stat-card-link:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
 /* Icon Styles */
 .icon-shape {
     display: inline-flex;
@@ -87,34 +172,14 @@ tr.overdue {
     border-radius: 50%;
     color: #fff;
     font-size: 1.75rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
-/* Icon Colors (matching your image) */
-.icon-shape.bg-green {
-    background-color: #28a745; /* Books Listed */
-}
-.icon-shape.bg-red {
-    background-color: #dc3545; /* Registered Users */
-}
-.icon-shape.bg-green-light {
-    background-color: #20c997; /* Authors Listed */
-}
-.icon-shape.bg-blue {
-    background-color: #0d6efd; /* Times Book Issued */
-}
-.icon-shape.bg-yellow {
-    background-color: #ffc107; /* Times Book Returned */
-}
-.icon-shape.bg-blue-light {
-    background-color: #0dcaf0; /* Listed Categories */
-}
-/* Style for clickable dashboard cards */
-.stat-card-link,
-.stat-card-link:hover {
-    color: inherit;
-    text-decoration: none;
-}
-/* New color for the Action Center icon */
-.icon-shape.bg-purple {
-    background-color: #6f42c1; /* Bootstrap purple */
-}
+/* Icon Colors */
+.icon-shape.bg-green { background-color: #28a745; }
+.icon-shape.bg-red { background-color: #dc3545; }
+.icon-shape.bg-green-light { background-color: #20c997; }
+.icon-shape.bg-blue { background-color: #0d6efd; }
+.icon-shape.bg-yellow { background-color: #ffc107; }
+.icon-shape.bg-blue-light { background-color: #0dcaf0; }
+.icon-shape.bg-purple { background-color: #6f42c1; }

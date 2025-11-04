@@ -38,7 +38,7 @@
             <a href="{{ url_for('issued_list') }}" class="list-group-item list-group-item-action list-group-item-primary fs-5">
                 <i class="fas fa-list-ul me-2"></i> View All Issued Books
             </a>
-            <a href="{{ url_for('book_history') }}" class.="list-group-item list-group-item-action list-group-item-primary fs-5">
+            <a href="{{ url_for('book_history') }}" class="list-group-item list-group-item-action list-group-item-primary fs-5">
                 <i class="fas fa-history me-2"></i> Book History
             </a>
             {% endif %}
@@ -51,7 +51,43 @@
 
             {% if session['role'] == 'librarian' %}
             <div class="col">
-                <a href="{{ url_for('manage_requests') }}" class="stat-card-link">
+                <a href="{{ url_for('manage_requests') }}#borrow" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-blue">
+                                    <i class="fas fa-arrow-up-right-from-square"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('pending_borrows', 0) }}</span>
+                                    <div class="stat-label">Pending Borrows</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="col">
+                <a href="{{ url_for('manage_requests') }}#return" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-yellow">
+                                    <i class="fas fa-arrow-down-left-from-square"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('pending_returns', 0) }}</span>
+                                    <div class="stat-label">Pending Returns</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="col">
+                <a href="{{ url_for('manage_requests') }}#newbook" class="stat-card-link">
                     <div class="card stat-card h-100">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
@@ -59,8 +95,26 @@
                                     <i class="fas fa-inbox"></i>
                                 </div>
                                 <div>
-                                    <span class="stat-count">{{ stats.get('action_items', 0) }}</span>
-                                    <div class="stat-label">User Action Center</div>
+                                    <span class="stat-count">{{ stats.get('other_requests', 0) }}</span>
+                                    <div class="stat-label">Other Requests</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col">
+                <a href="{{ url_for('book_history') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-green-light">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count" style="font-size: 1.75rem; text-align: right;">Book History</span>
+                                    <div class="stat-label">Search a copy's log</div>
                                 </div>
                             </div>
                         </div>
@@ -124,7 +178,8 @@
                 </a>
             </div>
             {% endif %}
-
+            
+            {% if session['role'] != 'librarian' %}
             <div class="col">
                 <a href="{{ url_for('authors') }}" class="stat-card-link">
                     <div class="card stat-card h-100">
@@ -142,6 +197,7 @@
                     </div>
                 </a>
             </div>
+            {% endif %}
 
             {% if session['role'] == 'librarian' %}
             <div class="col">
@@ -149,12 +205,12 @@
                     <div class="card stat-card h-100">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
-                                <div class="icon-shape bg-blue">
-                                    <i class="fas fa-copy"></i>
+                                <div class="icon-shape bg-purple">
+                                    <i class="fas fa-edit"></i>
                                 </div>
                                 <div>
                                     <span class="stat-count">{{ stats.get('copies', 0) }}</span>
-                                    <div class="stat-label">Total Book Copies</div>
+                                    <div class="stat-label">Manage Catalogue</div>
                                 </div>
                             </div>
                         </div>
@@ -169,7 +225,7 @@
                     <div class="card stat-card h-100">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
-                                <div class="icon-shape bg-yellow">
+                                <div class="icon-shape bg-red">
                                     <i class="fas fa-hand-holding-hand"></i>
                                 </div>
                                 <div>

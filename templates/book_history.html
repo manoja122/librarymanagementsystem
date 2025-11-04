@@ -6,19 +6,26 @@
 <div class="form-card mb-4">
     <form method="POST" action="{{ url_for('book_history') }}">
         <div class="row g-3">
-            <div class="col-md-4">
-                <label for="copy_uid" class="form-label">Search by Copy ID</label>
-                <input type="text" class="form-control" name="copy_uid" id="copy_uid" placeholder="e.g., C-01" value="{{ copy_uid or '' }}" required>
+            <div class="col-md-6">
+                <label for="copy_id" class="form-label">Select a Book Copy</label>
+                <select name="copy_id" id="copy_id" class="form-select" required>
+                    <option value="">Select a copy...</option>
+                    {% for copy in all_copies %}
+                    <option value="{{ copy['id'] }}" {% if copy['id'] == selected_copy_id %}selected{% endif %}>
+                        {{ copy['copy_uid'] }} - ({{ copy['title'] }})
+                    </option>
+                    {% endfor %}
+                </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100">Search</button>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Search History</button>
             </div>
         </div>
     </form>
 </div>
 
 {% if history %}
-<h2>History for {{ history[0]['title'] }} (Copy: {{ copy_uid }})</h2>
+<h2>History for {{ history[0]['title'] }} (Copy: {{ history[0]['copy_uid'] }})</h2>
 <div class="table-responsive">
     <table class="table table-hover">
         <thead>
@@ -41,8 +48,8 @@
         </tbody>
     </table>
 </div>
-{% elif copy_uid %}
-<div class="alert alert-info">No history found for copy '{{ copy_uid }}'. It may be a new book.</div>
+{% elif selected_copy_id and not history %}
+    <div class="alert alert-info">No history found for this copy. It may be a new book.</div>
 {% endif %}
 
 {% endblock %}

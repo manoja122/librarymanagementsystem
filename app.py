@@ -22,7 +22,6 @@ def init_db():
         with open(SCHEMA) as f:
             connection.executescript(f.read())
         
-        # --- NEW: Print user logins to terminal ---
         print("\n--- User Logins (from schema.sql) ---")
         cursor = connection.cursor()
         cursor.execute("SELECT unique_id, password, role FROM user")
@@ -70,15 +69,13 @@ def execute_db(query, args=()):
     db.execute(query, args)
     db.commit()
 
-# --- NEW: Notification Helper ---
+# --- Notification Helper ---
 def create_notification(user_id, message):
-    """Adds a new notification for a user."""
     try:
         execute_db("INSERT INTO notifications (user_id, message) VALUES (?, ?)", [user_id, message])
     except Exception as e:
         print(f"Error creating notification: {e}")
 
-# --- NEW: Load Notification Count Before Each Request ---
 @app.before_request
 def load_notification_count():
     if 'user_id' in session:
@@ -122,15 +119,12 @@ def index():
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
 
-# --- UPDATED: Login Route ---
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        # --- CHANGED: Log in with unique_id ---
         unique_id = request.form['unique_id'] 
         password = request.form['password']
         
-        # --- CHANGED: Query by unique_id ---
         user = query_db('SELECT * FROM user WHERE unique_id = ? AND password = ?', 
                         [unique_id, password], one=True)
         
@@ -189,11 +183,12 @@ def dashboard():
             stats['users'] = query_db("SELECT COUNT(*) as count FROM user WHERE role != 'librarian'", one=True)['count']
             stats['copies'] = query_db('SELECT COUNT(*) as count FROM book_copy', one=True)['count']
             stats['issued'] = query_db('SELECT COUNT(*) as count FROM transactions', one=True)['count']
-            q1 = query_db("SELECT COUNT(*) as count FROM complaints WHERE status = 'pending'", one=True)['count']
-            q2 = query_db("SELECT COUNT(*) as count FROM book_requests WHERE status = 'pending'", one=True)['count']
-            q3 = query_db("SELECT COUNT(*) as count FROM borrow_requests", one=True)['count']
-            q4 = query_db("SELECT COUNT(*) as count FROM return_requests", one=True)['count']
-            stats['action_items'] = q1 + q2 + q3 + q4
+            
+            q1_complaints = query_db("SELECT COUNT(*) as count FROM complaints WHERE status = 'pending'", one=True)['count']
+            q2_new_books = query_db("SELECT COUNT(*) as count FROM book_requests WHERE status = 'pending'", one=True)['count']
+            stats['pending_borrows'] = query_db("SELECT COUNT(*) as count FROM borrow_requests", one=True)['count']
+            stats['pending_returns'] = query_db("SELECT COUNT(*) as count FROM return_requests", one=True)['count']
+            stats['other_requests'] = q1_complaints + q2_new_books
         else:
             stats['my_books_count'] = query_db('SELECT COUNT(*) as count FROM transactions WHERE user_id = ? AND return_date IS NULL', [session['user_id']], one=True)['count']
             
@@ -208,30 +203,70 @@ def authors():
     authors_list = query_db('SELECT DISTINCT author FROM book ORDER BY author')
     return render_template('authors.html', authors=authors_list)
 
-# --- SEARCH & BORROW ---
+# --- SEARCH & BORROW (HEAVILY UPDATED) ---
 
 @app.route('/search', methods=['GET', 'POST'])
 @login_required
 def search():
-    query = "SELECT * FROM book"
-    conditions = []
-    params = []
+    # Always fetch authors and departments for the dropdowns
+    all_authors = query_db('SELECT DISTINCT author FROM book ORDER BY author')
+    all_departments = query_db('SELECT DISTINCT department FROM book WHERE department IS NOT NULL ORDER BY department')
+    
+    books = []
+    search_performed = False
+    selected_authors = []
+    selected_departments = []
+    
     if request.method == 'POST':
+        search_performed = True
+        query = "SELECT * FROM book"
+        conditions = []
+        params = []
+        
         search_term = request.form.get('search_term')
-        search_by = request.form.get('search_by')
-        department = request.form.get('department')
+        search_by = request.form.get('search_by', 'title')
+        
+        # Get lists of selected authors and departments
+        selected_authors = request.form.getlist('authors')
+        selected_departments = request.form.getlist('departments')
+
+        # 1. Add text search condition
         if search_term:
             if search_by in ['title', 'author', 'genre']:
                 conditions.append(f"{search_by} LIKE ?")
                 params.append('%' + search_term + '%')
-        if department and department != 'all':
-            conditions.append("department = ?")
-            params.append(department)
-    if conditions:
-        query += " WHERE " + " AND ".join(conditions)
-    query += " ORDER BY title"
-    books = query_db(query, params)
-    return render_template('search.html', books=books)
+        
+        # 2. Add department filter
+        if selected_departments:
+            placeholders = ','.join(['?'] * len(selected_departments))
+            conditions.append(f"department IN ({placeholders})")
+            params.extend(selected_departments)
+            
+        # 3. Add author filter
+        if selected_authors:
+            placeholders = ','.join(['?'] * len(selected_authors))
+            conditions.append(f"author IN ({placeholders})")
+            params.extend(selected_authors)
+
+        # Build the final query
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+        
+        query += " ORDER BY title"
+        books = query_db(query, params)
+        
+    else:
+        # --- NEW: On a GET request, load ALL books ---
+        search_performed = False
+        books = query_db("SELECT * FROM book ORDER BY title")
+
+    return render_template('search.html', 
+                           books=books,
+                           all_authors=all_authors,
+                           all_departments=all_departments,
+                           selected_authors=selected_authors,
+                           selected_departments=selected_departments,
+                           search_performed=search_performed)
 
 @app.route('/book_details/<int:book_id>')
 @login_required
@@ -337,7 +372,7 @@ def raise_complaint():
             return redirect(url_for('dashboard'))
     return render_template('raise_complaint.html')
 
-# --- NEW: Ebooks and Research Papers ---
+# --- Ebooks and Research Papers ---
 @app.route('/ebooks', methods=['GET'])
 @login_required
 def ebooks():
@@ -364,7 +399,7 @@ def papers():
     paper_list = query_db(query, params)
     return render_template('papers.html', papers=paper_list, selected_dept=department)
 
-# --- NEW: Notification Routes ---
+# --- Notification Routes ---
 @app.route('/notifications')
 @login_required
 def notifications():
@@ -372,7 +407,6 @@ def notifications():
         "SELECT * FROM notifications WHERE user_id = ? ORDER BY timestamp DESC",
         [session['user_id']]
     )
-    # Mark all as read when the user views the page
     execute_db("UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0", [session['user_id']])
     return render_template('notifications.html', notifications=notifs)
 
@@ -525,33 +559,48 @@ def issued_list():
         loans_with_overdue_status.append(loan_dict)
     return render_template('issued_list.html', loans=loans_with_overdue_status)
 
-# --- NEW: Book History Route ---
+# --- UPDATED: Book History Route ---
 @app.route('/book_history', methods=['GET', 'POST'])
 @login_required
 @role_required('librarian')
 def book_history():
     history = []
-    copy_uid = request.form.get('copy_uid')
-    if request.method == 'POST' and copy_uid:
-        # Find the copy first
-        copy = query_db('SELECT * FROM book_copy WHERE copy_uid = ?', [copy_uid.upper()], one=True)
-        if copy:
+    selected_copy_id = None
+    
+    # On POST, get the selected copy ID
+    if request.method == 'POST':
+        selected_copy_id = request.form.get('copy_id', type=int)
+        if selected_copy_id:
             # Now find its history
             history = query_db('''
-                SELECT t.*, u.username, b.title
+                SELECT t.*, u.username, b.title, bc.copy_uid
                 FROM transactions t
                 JOIN user u ON t.user_id = u.id
                 JOIN book_copy bc ON t.copy_id = bc.id
                 JOIN book b ON bc.book_id = b.id
                 WHERE t.copy_id = ?
                 ORDER BY t.issue_date DESC
-            ''', [copy['id']])
-        else:
-            flash(f"No copy found with ID '{copy_uid}'.", 'danger')
+            ''', [selected_copy_id])
             
-    return render_template('book_history.html', history=history, copy_uid=copy_uid)
+            if not history:
+                 flash(f"No history found for this copy. It may be a new book.", 'info')
+        else:
+            flash("Please select a book copy.", 'danger')
+            
+    # On GET (and also on POST), fetch all copies for the dropdown
+    all_copies = query_db('''
+        SELECT bc.id, bc.copy_uid, b.title 
+        FROM book_copy bc
+        JOIN book b ON bc.book_id = b.id
+        ORDER BY b.title, bc.copy_uid
+    ''')
+            
+    return render_template('book_history.html', 
+                           history=history, 
+                           all_copies=all_copies,
+                           selected_copy_id=selected_copy_id)
 
-# --- Librarian Action Center Routes (UPDATED with Notifications) ---
+# --- Librarian Action Center Routes (with Notifications) ---
 
 @app.route('/manage_requests')
 @login_required
@@ -619,7 +668,6 @@ def approve_borrow(request_id):
     execute_db("UPDATE book_copy SET status = 'on_loan' WHERE id = ?", [req['copy_id']])
     execute_db('DELETE FROM borrow_requests WHERE id = ?', [request_id])
     
-    # Create notification
     create_notification(req['user_id'], f"Your request to borrow '{req['title']}' has been approved.")
     flash('Borrow request approved. Book issued.', 'success')
     return redirect(url_for('manage_requests'))
@@ -638,7 +686,6 @@ def reject_borrow(request_id):
     if req:
         execute_db("UPDATE book_copy SET status = 'available' WHERE id = ?", [req['copy_id']])
         execute_db('DELETE FROM borrow_requests WHERE id = ?', [request_id])
-        # Create notification
         create_notification(req['user_id'], f"Your request to borrow '{req['title']}' has been rejected.")
     flash('Borrow request rejected.', 'info')
     return redirect(url_for('manage_requests'))
