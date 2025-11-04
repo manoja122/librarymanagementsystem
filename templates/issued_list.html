@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">All Currently Issued Books</h1>
+
+{% if loans %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Borrower</th>
+                <th>Date Issued</th>
+                <th>Date Due</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in loans %}
+            <tr class_="{{ 'overdue' if loan.is_overdue else '' }}">
+                <td>{{ loan['title'] }}</td>
+                <td>{{ loan['author'] }}</td>
+                <td>{{ loan['username'] }}</td>
+                <td>{{ loan['issue_date'].split(' ')[0] }}</td>
+                <td>
+                    {{ loan['due_date'].split(' ')[0] }}
+                    {% if loan.is_overdue %}
+                    <span class="badge bg-danger ms-2">OVERDUE</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('librarian_return', transaction_id=loan['id']) }}" onsubmit="return confirm('Process return for {{ loan['title'] }}?');">
+                        <button type="submit" class="btn btn-warning btn-sm">Process Return</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No books are currently on loan.
+</div>
+{% endif %}
+{% endblock %}

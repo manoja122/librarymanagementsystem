@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">Ebooks</h1>
+
+<div class="form-card mb-4">
+    <form method="GET" action="{{ url_for('ebooks') }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="department" class="form-label">Filter by Department</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="all" {% if selected_dept == 'all' %}selected{% endif %}>All Departments</option>
+                    <option value="Engineering" {% if selected_dept == 'Engineering' %}selected{% endif %}>Engineering</option>
+                    <option value="Science" {% if selected_dept == 'Science' %}selected{% endif %}>Science</option>
+                    <option value="Arts" {% if selected_dept == 'Arts' %}selected{% endif %}>Arts</option>
+                    <option value="Management" {% if selected_dept == 'Management' %}selected{% endif %}>Management</option>
+                    <option value="General" {% if selected_dept == 'General' %}selected{% endif %}>General</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for ebook in ebooks %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ ebook['title'] }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ ebook['author'] }}</h6>
+                <p class="card-text">
+                    <span class="badge bg-secondary">{{ ebook['department'] }}</span>
+                </p>
+            </div>
+            <div class="card-footer">
+                <a href="{{ ebook['url'] }}" class="btn btn-success" target="_blank">Access Online</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col">
+        <p>No ebooks found matching your criteria.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

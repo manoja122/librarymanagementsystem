@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-card" style="max-width: 700px; margin: auto;">
+    <h1 class="mb-4">Edit Book (ID: {{ book['id'] }})</h1>
+    
+    <form method="POST" action="{{ url_for('update_book', book_id=book['id']) }}">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ book['title'] }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="author" class="form-label">Author</label>
+            <input type="text" class="form-control" id="author" name="author" value="{{ book['author'] }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="genre" class="form-label">Genre</label>
+            <input type="text" class="form-control" id="genre" name="genre" value="{{ book['genre'] }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <select name="department" id="department" class="form-select" required>
+                {% set depts = ['Engineering', 'Science', 'Arts', 'Management', 'General'] %}
+                {% for dept in depts %}
+                <option value="{{ dept }}" {% if book['department'] == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <input type="number" class="form-control" id="quantity" name="quantity" min="0" value="{{ book['quantity'] }}" required>
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">Update Book</button>
+            <a href="{{ url_for('manage_books') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

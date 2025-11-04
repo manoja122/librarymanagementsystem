@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-card">
+            <h2>Add New Book Title</h2>
+            <form method="POST" action="{{ url_for('add_title') }}">
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title</label>
+                    <input type="text" class="form-control" id="title" name="title" required>
+                </div>
+                <div class="mb-3">
+                    <label for="author" class="form-label">Author</label>
+                    <input type="text" class="form-control" id="author" name="author" required>
+                </div>
+                <div class="mb-3">
+                    <label for="genre" class="form-label">Genre</label>
+                    <input type="text" class="form-control" id="genre" name="genre" required>
+                </div>
+                <div class="mb-3">
+                    <label for="department" class="form-label">Department</label>
+                    <select name="department" id="department" class="form-select" required>
+                        <option value="">Select Department...</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Science">Science</option>
+                        <option value="Arts">Arts</option>
+                        <option value="Management">Management</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">Add Book Title</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="form-card mt-4">
+            <h2>Add Copies to Title</h2>
+            <form method="POST" action="{{ url_for('add_copies') }}">
+                <div class="mb-3">
+                    <label for="book_id" class="form-label">Book Title</label>
+                    <select name="book_id" id="book_id" class="form-select" required>
+                        <option value="">Select a title...</option>
+                        {% for book in books %}
+                        <option value="{{ book['id'] }}">{{ book['title'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">Quantity to Add</label>
+                    <input type="number" class="form-control" id="quantity" name="quantity" min="1" value="1" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-success">Add Copies</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <h2>Current Inventory (Titles)</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Total</th>
+                        <th>Available</th>
+                        <th>On Loan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('book_details', book_id=book['id']) }}">{{ book['title'] }}</a>
+                        </td>
+                        <td>{{ book['author'] }}</td>
+                        <td><strong>{{ book['total'] }}</strong></td>
+                        <td>{{ book['counts'].get('available', 0) }}</td>
+                        <td>{{ book['counts'].get('on_loan', 0) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

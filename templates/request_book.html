@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-card" style="max-width: 700px; margin: auto;">
+    <h1 class="mb-4">Request a New Book</h1>
+    <p>If you can't find a book in our catalogue, please request it below.</p>
+    <form method="POST" action="{{ url_for('request_book') }}">
+        <div class="mb-3">
+            <label for="title" class="form-label">Book Title</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+        </div>
+        <div class="mb-3">
+            <label for="author" class="form-label">Author</label>
+            <input type="text" class="form-control" id="author" name="author" required>
+        </div>
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

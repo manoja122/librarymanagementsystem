@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">My Borrowed Books</h1>
+
+{% if books %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Copy ID</th>
+                <th>Date Issued</th>
+                <th>Date Due</th>
+                <th style="width: 15%;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book['title'] }}</td>
+                <td>{{ book['author'] }}</td>
+                <td>{{ book['copy_uid'] }}</td>
+                <td>{{ book['issue_date'].split(' ')[0] }}</td>
+                <td>{{ book['due_date'].split(' ')[0] }}</td>
+                <td>
+                    {% if book['id'] in pending_returns %}
+                        <span class="badge bg-warning text-dark">Return Pending</span>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('request_return', transaction_id=book['id']) }}" onsubmit="return confirm('Request to return this book?');">
+                        <button type="submit" class="btn btn-warning btn-sm">Request Return</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    You have no books currently borrowed. <a href="{{ url_for('search') }}" class="alert-link">Why not search for one?</a>
+</div>
+{% endif %}
+{% endblock %}

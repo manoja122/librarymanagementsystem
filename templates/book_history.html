@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">Book Copy History</h1>
+
+<div class="form-card mb-4">
+    <form method="POST" action="{{ url_for('book_history') }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="copy_uid" class="form-label">Search by Copy ID</label>
+                <input type="text" class="form-control" name="copy_uid" id="copy_uid" placeholder="e.g., C-01" value="{{ copy_uid or '' }}" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if history %}
+<h2>History for {{ history[0]['title'] }} (Copy: {{ copy_uid }})</h2>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Date Issued</th>
+                <th>Date Returned</th>
+                <th>Fine</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in history %}
+            <tr>
+                <td>{{ item['username'] }}</td>
+                <td>{{ item['issue_date'].split(' ')[0] }}</td>
+                <td>{{ item['return_date'].split(' ')[0] if item['return_date'] else 'On Loan' }}</td>
+                <td>${{ '%.2f'|format(item['fine']) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% elif copy_uid %}
+<div class="alert alert-info">No history found for copy '{{ copy_uid }}'. It may be a new book.</div>
+{% endif %}
+
+{% endblock %}

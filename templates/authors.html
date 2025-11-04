@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">All Authors</h1>
+
+<div class="card">
+    <ul class="list-group list-group-flush">
+        {% if authors %}
+            {% for author in authors %}
+            <li class="list-group-item">{{ author['author'] }}</li>
+            {% endfor %}
+        {% else %}
+            <li class="list-group-item">No authors found.</li>
+        {% endif %}
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+
+    <div class="col-lg-4">
+        <h2 class="mb-4">Quick Actions</h2>
+        <div class="list-group">
+            <a href="{{ url_for('search') }}" class="list-group-item list-group-item-action fs-5">
+                <i class="fas fa-search me-2"></i> Search for a Book
+            </a>
+            <a href="{{ url_for('my_books') }}" class="list-group-item list-group-item-action fs-5">
+                <i class="fas fa-book-reader me-2"></i> View My Borrowed Books
+            </a>
+            
+            {% if session['role'] != 'librarian' %}
+            <a href="{{ url_for('ebooks') }}" class="list-group-item list-group-item-action fs-5 mt-3">
+                <i class="fas fa-tablet-alt me-2"></i> Browse Ebooks
+            </a>
+            <a href="{{ url_for('papers') }}" class="list-group-item list-group-item-action fs-5">
+                <i class="fas fa-file-alt me-2"></i> Find Research Papers
+            </a>
+            <a href="{{ url_for('request_book') }}" class="list-group-item list-group-item-action fs-5 mt-3 list-group-item-info">
+                <i class="fas fa-plus-circle me-2"></i> Request a New Book
+            </a>
+            <a href="{{ url_for('raise_complaint') }}" class="list-group-item list-group-item-action fs-5 list-group-item-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i> Raise a Complaint
+            </a>
+            {% endif %}
+            
+            {% if session['role'] == 'librarian' %}
+            <a href="{{ url_for('manage_books') }}" class="list-group-item list-group-item-action list-group-item-primary fs-5 mt-3">
+                <i class="fas fa-edit me-2"></i> Manage Book Catalogue
+            </a>
+            <a href="{{ url_for('manage_users') }}" class="list-group-item list-group-item-action list-group-item-primary fs-5">
+                <i class="fas fa-users-cog me-2"></i> Manage Users
+            </a>
+            <a href="{{ url_for('issued_list') }}" class="list-group-item list-group-item-action list-group-item-primary fs-5">
+                <i class="fas fa-list-ul me-2"></i> View All Issued Books
+            </a>
+            <a href="{{ url_for('book_history') }}" class.="list-group-item list-group-item-action list-group-item-primary fs-5">
+                <i class="fas fa-history me-2"></i> Book History
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <h2 class="mb-4 d-none d-lg-block">Dashboard</h2>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+
+            {% if session['role'] == 'librarian' %}
+            <div class="col">
+                <a href="{{ url_for('manage_requests') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-purple">
+                                    <i class="fas fa-inbox"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('action_items', 0) }}</span>
+                                    <div class="stat-label">User Action Center</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="col">
+                <a href="{{ url_for('search') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-green">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('books', 0) }}</span>
+                                    <div class="stat-label">Book Titles</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {% if session['role'] == 'librarian' %}
+            <div class="col">
+                <a href="{{ url_for('manage_users') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-red">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('users', 0) }}</span>
+                                    <div class="stat-label">Registered Users</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% else %}
+            <div class="col">
+                <a href="{{ url_for('my_books') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-red">
+                                    <i class="fas fa-book-reader"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('my_books_count', 0) }}</span>
+                                    <div class="stat-label">My Borrowed Books</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="col">
+                <a href="{{ url_for('authors') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-green-light">
+                                    <i class="fas fa-user-pen"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('authors', 0) }}</span>
+                                    <div class="stat-label">Authors Listed</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {% if session['role'] == 'librarian' %}
+            <div class="col">
+                <a href="{{ url_for('manage_books') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-blue">
+                                    <i class="fas fa-copy"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('copies', 0) }}</span>
+                                    <div class="stat-label">Total Book Copies</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+
+            {% if session['role'] == 'librarian' %}
+            <div class="col">
+                <a href="{{ url_for('issued_list') }}" class="stat-card-link">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="icon-shape bg-yellow">
+                                    <i class="fas fa-hand-holding-hand"></i>
+                                </div>
+                                <div>
+                                    <span class="stat-count">{{ stats.get('issued', 0) }}</span>
+                                    <div class="stat-label">Total Loans Ever</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="col">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="icon-shape bg-blue-light">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <div>
+                                <span class="stat-count">{{ stats.get('genres', 0) }}</span>
+                                <div class="stat-label">Listed Genres</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> </div> </div> {% endblock %}

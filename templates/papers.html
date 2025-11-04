@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">Research Papers</h1>
+
+<div class="form-card mb-4">
+    <form method="GET" action="{{ url_for('papers') }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="department" class="form-label">Filter by Department</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="all" {% if selected_dept == 'all' %}selected{% endif %}>All Departments</option>
+                    <option value="Engineering" {% if selected_dept == 'Engineering' %}selected{% endif %}>Engineering</option>
+                    <option value="Science" {% if selected_dept == 'Science' %}selected{% endif %}>Science</option>
+                    <option value="Arts" {% if selected_dept == 'Arts' %}selected{% endif %}>Arts</option>
+                    <option value="Management" {% if selected_dept == 'Management' %}selected{% endif %}>Management</option>
+                    <option value="General" {% if selected_dept == 'General' %}selected{% endif %}>General</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="list-group">
+    {% for paper in papers %}
+    <a href="{{ paper['url'] }}" target="_blank" class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1">{{ paper['title'] }}</h5>
+            <span class="badge bg-secondary">{{ paper['department'] }}</span>
+        </div>
+        <p class="mb-1">{{ paper['author'] }}</p>
+    </a>
+    {% else %}
+    <div class="list-group-item">
+        <p class="mb-1">No research papers found matching your criteria.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ book['title'] }}</h1>
+        <p class="lead">by {{ book['author'] }}</p>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Genre:</strong> {{ book['genre'] }}</li>
+            <li class="list-group-item"><strong>Department:</strong> {{ book['department'] }}</li>
+        </ul>
+    </div>
+    {% if pending_request %}
+    <div class="col-md-4">
+        <div class="alert alert-info">
+            <h5 class="alert-heading">Request Pending</h5>
+            You already have a borrow request pending for a copy of this book.
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<hr class="my-4">
+
+<h2>Available Copies</h2>
+<div class_="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Copy ID</th>
+                <th>Status</th>
+                <th style="width: 15%;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if copies %}
+                {% for copy in copies %}
+                <tr>
+                    <td>{{ copy['copy_uid'] }}</td>
+                    <td>
+                        {% if copy['status'] == 'available' %}
+                        <span class="badge bg-success">Available</span>
+                        {% elif copy['status'] == 'on_loan' %}
+                        <span class="badge bg-danger">On Loan</span>
+                        {% elif copy['status'] == 'in_request' %}
+                        <span class="badge bg-warning text-dark">Pending Request</span>
+                        {% elif copy['status'] == 'returning' %}
+                        <span class="badge bg-info text-dark">Pending Return</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ copy['status'] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if copy['status'] == 'available' and not pending_request %}
+                        <form method="POST" action="{{ url_for('request_borrow', copy_id=copy['id']) }}">
+                            <button type="submit" class="btn btn-primary btn-sm">Request to Borrow</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-center">No copies found for this title.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<a href="{{ url_for('search') }}" class="btn btn-secondary mt-3">&laquo; Back to Search</a>
+{% endblock %}

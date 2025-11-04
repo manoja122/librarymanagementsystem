@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-card">
+    <h1 class="mb-4">Search Book Titles</h1>
+    <form method="POST" action="{{ url_for('search') }}">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <input type="text" class="form-control" name="search_term" placeholder="Enter keyword (e.g., 'Physics')">
+            </div>
+            <div class="col-md-3">
+                <select name="search_by" class="form-select">
+                    <option value="title" selected>Search by Title</option>
+                    <option value="author">Search by Author</option>
+                    <option value="genre">Search by Genre</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="department" class="form-select">
+                    <option value="all" selected>All Departments</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Science">Science</option>
+                    <option value="Arts">Arts</option>
+                    <option value="Management">Management</option>
+                    <option value="General">General</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<h2>Book List</h2>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Genre</th>
+                <th>Department</th>
+                <th style="width: 10%;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if books %}
+                {% for book in books %}
+                <tr>
+                    <td>{{ book['title'] }}</td>
+                    <td>{{ book['author'] }}</td>
+                    <td>{{ book['genre'] }}</td>
+                    <td>{{ book['department'] }}</td>
+                    <td>
+                        <a href="{{ url_for('book_details', book_id=book['id']) }}" class="btn btn-success btn-sm">View Copies</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">No books found.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-card login-card">
+    <h1 class="text-center mb-4">Create Account</h1>
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <div class="mb-3">
+            <label for="role" class="form-label">Role</label>
+            <select name="role" id="role" class="form-select" required>
+                <option value="">Select your role...</option>
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="unique_id" class="form-label">Unique ID (USC / Faculty ID)</label>
+            <input type="text" class="form-control" id="unique_id" name="unique_id" required>
+        </div>
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Register</button>
+        </div>
+    </form>
+    <p class="text-center mt-3">
+        Already have an account? <a href="{{ url_for('login') }}">Log In</a>
+    </p>
+</div>
+{% endblock %}

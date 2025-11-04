@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">User Action Center</h1>
+
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="borrow-tab" data-bs-toggle="tab" data-bs-target="#borrow" type="button" role="tab" aria-controls="borrow" aria-selected="true">
+            Pending Borrows <span class="badge bg-danger">{{ borrow_reqs|length }}</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="return-tab" data-bs-toggle="tab" data-bs-target="#return" type="button" role="tab" aria-controls="return" aria-selected="false">
+            Pending Returns <span class="badge bg-danger">{{ return_reqs|length }}</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="newbook-tab" data-bs-toggle="tab" data-bs-target="#newbook" type="button" role="tab" aria-controls="newbook" aria-selected="false">
+            New Book Requests <span class="badge bg-danger">{{ requests|length }}</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" data-bs-target="#complaints" type="button" role="tab" aria-controls="complaints" aria-selected="false">
+            Complaints <span class="badge bg-danger">{{ complaints|length }}</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="myTabContent">
+
+    <div class="tab-pane fade show active" id="borrow" role="tabpanel" aria-labelledby="borrow-tab">
+        <div class="table-responsive pt-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Title</th>
+                        <th>Copy ID</th>
+                        <th>Date</th>
+                        <th style="width: 20%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in borrow_reqs %}
+                    <tr>
+                        <td>{{ req['username'] }}</td>
+                        <td>{{ req['title'] }}</td>
+                        <td>{{ req['copy_uid'] }}</td>
+                        <td>{{ req['request_date'].split(' ')[0] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('approve_borrow', request_id=req['id']) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('reject_borrow', request_id=req['id']) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-warning btn-sm">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center">No pending borrow requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="return" role="tabpanel" aria-labelledby="return-tab">
+        <div class="table-responsive pt-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Title</th>
+                        <th>Copy ID</th>
+                        <th>Date</th>
+                        <th style="width: 20%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in return_reqs %}
+                    <tr>
+                        <td>{{ req['username'] }}</td>
+                        <td>{{ req['title'] }}</td>
+                        <td>{{ req['copy_uid'] }}</td>
+                        <td>{{ req['request_date'].split(' ')[0] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('approve_return', request_id=req['id']) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('reject_return', request_id=req['id']) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-warning btn-sm">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center">No pending return requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="newbook" role="tabpanel" aria-labelledby="newbook-tab">
+        <div class="table-responsive pt-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Requested By</th>
+                        <th>Date</th>
+                        <th style="width: 20%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td>{{ req['title'] }}</td>
+                        <td>{{ req['author'] }}</td>
+                        <td>{{ req['username'] }}</td>
+                        <td>{{ req['requested_date'].split(' ')[0] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('approve_request', request_id=req['id']) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-success btn-sm">Approve</D>
+                            </form>
+                            <form method="POST" action="{{ url_for('reject_request', request_id=req['id']) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-warning btn-sm">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center">No pending new book requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="complaints" role="tabpanel" aria-labelledby="complaints-tab">
+        <div class="table-responsive pt-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Complaint</th>
+                        <th>Submitted By</th>
+                        <th>Date</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td style="max-width: 400px;">{{ c['complaint_text'] }}</td>
+                        <td>{{ c['username'] }}</td>
+                        <td>{{ c['submitted_date'].split(' ')[0] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('resolve_complaint', complaint_id=c['id']) }}" onsubmit="return confirm('Mark this complaint as resolved?');">
+                                <button type="submit" class="btn btn-primary btn-sm">Mark Resolved</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center">No pending complaints.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

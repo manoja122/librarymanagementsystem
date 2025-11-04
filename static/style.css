@@ -1,0 +1,120 @@
+body {
+    background-color: #f8f9fa;
+    padding-bottom: 60px; /* Footer padding */
+}
+
+/* Add padding to the main container to account for the fixed navbar */
+.container {
+    padding-top: 20px;
+}
+
+/* Style for tables */
+.table {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    background-color: #ffffff;
+}
+
+.table thead {
+    background-color: #343a40;
+    color: #ffffff;
+}
+
+/* Highlight overdue books in the librarian's list */
+tr.overdue {
+    background-color: #f8d7da !important; /* Bootstrap danger-light */
+    color: #58151c;
+    font-weight: bold;
+}
+
+/* Form styling */
+.form-card {
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+/* Login card */
+.login-card {
+    max-width: 500px;
+    margin: 2rem auto;
+}
+
+
+/*
+--- Dashboard Stat Card Styles ---
+*/
+
+.stat-card {
+    border: 1px solid #e0e0e0;
+    border-left: 5px solid #0d6efd; /* Default border color */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease-in-out;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.stat-card .card-body {
+    padding: 1.5rem;
+}
+
+.stat-count {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #333;
+    display: block;
+    text-align: right;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #6c757d;
+    text-align: right;
+}
+
+/* Icon Styles */
+.icon-shape {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.75rem;
+}
+
+/* Icon Colors (matching your image) */
+.icon-shape.bg-green {
+    background-color: #28a745; /* Books Listed */
+}
+.icon-shape.bg-red {
+    background-color: #dc3545; /* Registered Users */
+}
+.icon-shape.bg-green-light {
+    background-color: #20c997; /* Authors Listed */
+}
+.icon-shape.bg-blue {
+    background-color: #0d6efd; /* Times Book Issued */
+}
+.icon-shape.bg-yellow {
+    background-color: #ffc107; /* Times Book Returned */
+}
+.icon-shape.bg-blue-light {
+    background-color: #0dcaf0; /* Listed Categories */
+}
+/* Style for clickable dashboard cards */
+.stat-card-link,
+.stat-card-link:hover {
+    color: inherit;
+    text-decoration: none;
+}
+/* New color for the Action Center icon */
+.icon-shape.bg-purple {
+    background-color: #6f42c1; /* Bootstrap purple */
+}
